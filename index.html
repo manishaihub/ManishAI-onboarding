@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manish AI – Onboarding Form</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0a0a;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #f0e8d8;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 2.5rem; }
+  .brand { font-size: 11px; letter-spacing: 6px; color: #C9A84C; font-weight: 600; margin-bottom: 0.5rem; }
+  .title { font-size: 26px; font-weight: 600; color: #fff; font-family: Georgia, serif; line-height: 1.25; margin-bottom: 0.4rem; }
+  .subtitle { font-size: 13px; color: #888; }
+  .divider { width: 60px; height: 1px; background: #9B7B2E; margin: 1rem auto 0; }
+
+  /* Progress */
+  .progress-bar { display: flex; align-items: center; margin-bottom: 2rem; }
+  .step-item { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; position: relative; }
+  .step-item:not(:last-child)::after {
+    content: ''; position: absolute; top: 14px;
+    left: calc(50% + 14px); right: calc(-50% + 14px);
+    height: 1px; background: #2a2a2a; z-index: 0;
+  }
+  .step-item.done::after { background: #9B7B2E; }
+  .step-circle {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid #2a2a2a; background: #111;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #555; font-weight: 600;
+    position: relative; z-index: 1; transition: all 0.2s;
+  }
+  .step-item.active .step-circle { border-color: #C9A84C; color: #C9A84C; background: #1a1400; }
+  .step-item.done .step-circle { background: #9B7B2E; border-color: #9B7B2E; color: #0a0a0a; }
+  .step-label { font-size: 9px; color: #555; text-align: center; letter-spacing: 0.5px; white-space: nowrap; }
+  .step-item.active .step-label { color: #C9A84C; }
+  .step-item.done .step-label { color: #9B7B2E; }
+
+  /* Card */
+  .card { background: #181818; border: 0.5px solid #2a2a2a; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+  .section-label { font-size: 9px; letter-spacing: 4px; color: #C9A84C; font-weight: 600; margin-bottom: 0.75rem; }
+  .section-title { font-size: 18px; font-weight: 600; color: #fff; font-family: Georgia, serif; margin-bottom: 1.25rem; line-height: 1.3; }
+
+  /* Fields */
+  .field { margin-bottom: 1.1rem; }
+  .label { display: block; font-size: 12px; color: #888; margin-bottom: 5px; letter-spacing: 0.3px; }
+  .required { color: #C9A84C; margin-left: 2px; }
+  input[type=text], input[type=email], input[type=tel], select, textarea {
+    width: 100%; background: #111; border: 0.5px solid #2a2a2a;
+    border-radius: 8px; padding: 0 12px; height: 40px;
+    color: #f0e8d8; font-size: 13px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    transition: border-color 0.15s; outline: none; appearance: none;
+  }
+  textarea { height: auto; padding: 10px 12px; resize: vertical; min-height: 80px; }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; cursor: pointer;
+  }
+  select option { background: #181818; }
+  input:focus, select:focus, textarea:focus { border-color: #C9A84C; box-shadow: 0 0 0 2px rgba(201,168,76,0.1); }
+  input::placeholder, textarea::placeholder { color: #444; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Chips */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 5px 13px; border-radius: 99px; border: 0.5px solid #2a2a2a;
+    background: #111; color: #888; font-size: 12px; cursor: pointer;
+    transition: all 0.15s; user-select: none;
+  }
+  .chip:hover { border-color: #9B7B2E; color: #C9A84C; }
+  .chip.selected { border-color: #C9A84C; background: #1a1400; color: #C9A84C; }
+
+  /* Scale */
+  .scale-row { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+  .scale-row span { font-size: 11px; color: #555; white-space: nowrap; }
+  .scale-dots { display: flex; gap: 6px; flex: 1; justify-content: space-between; }
+  .dot {
+    width: 28px; height: 28px; border-radius: 50%; border: 0.5px solid #2a2a2a;
+    background: #111; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #555; transition: all 0.15s;
+  }
+  .dot:hover { border-color: #9B7B2E; color: #C9A84C; }
+  .dot.selected { background: #C9A84C; border-color: #C9A84C; color: #0a0a0a; font-weight: 600; }
+
+  /* Consent */
+  .consent-row {
+    display: flex; align-items: flex-start; gap: 10px; padding: 1rem;
+    border: 0.5px solid #2a2a2a; border-radius: 8px; background: #111;
+    margin-bottom: 10px; cursor: pointer;
+  }
+  .consent-row input[type=checkbox] { width: 16px; height: 16px; min-width: 16px; accent-color: #C9A84C; margin-top: 2px; }
+  .consent-text { font-size: 12px; color: #888; line-height: 1.5; }
+  .consent-text strong { color: #f0e8d8; font-weight: 600; }
+
+  /* Buttons */
+  .nav-row { display: flex; gap: 10px; margin-top: 1rem; }
+  .btn-prev {
+    flex: 1; height: 42px; background: transparent; border: 0.5px solid #2a2a2a;
+    border-radius: 8px; color: #888; font-size: 13px; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-prev:hover { border-color: #555; color: #f0e8d8; }
+  .btn-next {
+    flex: 2; height: 42px; background: #C9A84C; border: none; border-radius: 8px;
+    color: #0a0a0a; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-next:hover { background: #E8C97A; }
+  .btn-next:active { transform: scale(0.99); }
+
+  /* Error */
+  .error-msg { display: none; font-size: 11px; color: #E24B4A; margin-top: 5px; }
+  .field.has-error input, .field.has-error select, .field.has-error textarea { border-color: #E24B4A; }
+  .field.has-error .error-msg { display: block; }
+
+  /* Pages */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Success */
+  .success-screen { display: none; text-align: center; padding: 2rem 1rem; }
+  .success-icon {
+    width: 64px; height: 64px; border-radius: 50%; background: #1a1400;
+    border: 1px solid #C9A84C; margin: 0 auto 1.25rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .success-icon i { font-size: 28px; color: #C9A84C; }
+  .success-title { font-size: 22px; font-weight: 600; color: #fff; font-family: Georgia, serif; margin-bottom: 0.5rem; }
+  .success-sub { font-size: 13px; color: #888; line-height: 1.6; max-width: 340px; margin: 0 auto 1.5rem; }
+  .next-steps {
+    background: #181818; border: 0.5px solid #2a2a2a; border-radius: 12px;
+    padding: 1.25rem; text-align: left; max-width: 400px; margin: 0 auto;
+  }
+  .ns-label { font-size: 9px; letter-spacing: 4px; color: #C9A84C; font-weight: 600; margin-bottom: 10px; }
+  .next-step-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 7px 0; border-bottom: 0.5px solid #1e1e1e;
+  }
+  .next-step-item:last-child { border-bottom: none; }
+  .step-num-sm {
+    width: 20px; height: 20px; min-width: 20px; border-radius: 50%;
+    background: #9B7B2E; color: #0a0a0a; font-size: 10px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .step-ns-text { font-size: 12px; color: #888; line-height: 1.5; }
+  .step-ns-text strong { color: #f0e8d8; font-weight: 600; }
+
+  @media (max-width: 480px) {
+    .two-col { grid-template-columns: 1fr; }
+    .scale-dots { gap: 4px; }
+    .dot { width: 24px; height: 24px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="brand">MANISH AI</div>
+    <div class="title">Welcome onboarding form</div>
+    <div class="subtitle">Complete in 3 minutes · All fields help us personalise your sessions</div>
+    <div class="divider"></div>
+  </div>
+
+  <div class="progress-bar" id="progressBar">
+    <div class="step-item active" id="si1">
+      <div class="step-circle">1</div>
+      <div class="step-label">You</div>
+    </div>
+    <div class="step-item" id="si2">
+      <div class="step-circle">2</div>
+      <div class="step-label">Channel</div>
+    </div>
+    <div class="step-item" id="si3">
+      <div class="step-circle">3</div>
+      <div class="step-label">Goals</div>
+    </div>
+    <div class="step-item" id="si4">
+      <div class="step-circle">4</div>
+      <div class="step-label">Done</div>
+    </div>
+  </div>
+
+  <div id="formWrap">
+
+    <!-- PAGE 1 -->
+    <div class="page active" id="page1">
+      <div class="card">
+        <div class="section-label">STEP 1 OF 3</div>
+        <div class="section-title">Tell us about yourself</div>
+
+        <div class="two-col">
+          <div class="field" id="f-firstName">
+            <label class="label">First name <span class="required">*</span></label>
+            <input type="text" id="firstName" placeholder="Ravi">
+            <div class="error-msg">Please enter your first name</div>
+          </div>
+          <div class="field" id="f-lastName">
+            <label class="label">Last name <span class="required">*</span></label>
+            <input type="text" id="lastName" placeholder="Kumar">
+            <div class="error-msg">Please enter your last name</div>
+          </div>
+        </div>
+
+        <div class="field" id="f-email">
+          <label class="label">Email address <span class="required">*</span></label>
+          <input type="email" id="email" placeholder="ravi@example.com">
+          <div class="error-msg">Please enter a valid email</div>
+        </div>
+
+        <div class="field" id="f-phone">
+          <label class="label">WhatsApp number <span class="required">*</span></label>
+          <input type="tel" id="phone" placeholder="+91 98765 43210">
+          <div class="error-msg">Please enter your WhatsApp number</div>
+        </div>
+
+        <div class="field">
+          <label class="label">Where do you currently teach?</label>
+          <input type="text" id="institute" placeholder="Physics Wallah, Allen, Self, etc.">
+        </div>
+
+        <div class="field">
+          <label class="label">Years of teaching experience</label>
+          <select id="experience">
+            <option value="">Select range</option>
+            <option>Less than 1 year</option>
+            <option>1–3 years</option>
+            <option>4–7 years</option>
+            <option>8–15 years</option>
+            <option>15+ years</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-next" style="flex:1" onclick="validateAndGoTo(1, 2)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page" id="page2">
+      <div class="card">
+        <div class="section-label">STEP 2 OF 3</div>
+        <div class="section-title">Your channel vision</div>
+
+        <div class="field">
+          <label class="label">Which topics do you want to cover? <span class="required">*</span></label>
+          <div class="chip-group" id="topicChips">
+            <div class="chip" onclick="toggleChip(this)">JEE Physics</div>
+            <div class="chip" onclick="toggleChip(this)">NEET Physics</div>
+            <div class="chip" onclick="toggleChip(this)">CBSE Class 11</div>
+            <div class="chip" onclick="toggleChip(this)">CBSE Class 12</div>
+            <div class="chip" onclick="toggleChip(this)">Conceptual Physics</div>
+            <div class="chip" onclick="toggleChip(this)">Olympiad</div>
+            <div class="chip" onclick="toggleChip(this)">Other</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Preferred teaching language</label>
+          <div class="chip-group" id="langChips">
+            <div class="chip" onclick="toggleSingle('langChips', this)">Hindi</div>
+            <div class="chip" onclick="toggleSingle('langChips', this)">English</div>
+            <div class="chip" onclick="toggleSingle('langChips', this)">Hinglish</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Do you want to show your face on camera?</label>
+          <div class="chip-group" id="faceChips">
+            <div class="chip" onclick="toggleSingle('faceChips', this)">Yes, on camera</div>
+            <div class="chip" onclick="toggleSingle('faceChips', this)">No, faceless</div>
+            <div class="chip" onclick="toggleSingle('faceChips', this)">Not decided yet</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Have you ever created digital content before?</label>
+          <div class="chip-group" id="contentChips">
+            <div class="chip" onclick="toggleSingle('contentChips', this)">No, first time</div>
+            <div class="chip" onclick="toggleSingle('contentChips', this)">Yes, on YouTube</div>
+            <div class="chip" onclick="toggleSingle('contentChips', this)">Yes, on other platforms</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Which AI tools have you used so far?</label>
+          <div class="chip-group" id="toolChips">
+            <div class="chip" onclick="toggleChip(this)">ChatGPT</div>
+            <div class="chip" onclick="toggleChip(this)">Canva AI</div>
+            <div class="chip" onclick="toggleChip(this)">CapCut</div>
+            <div class="chip" onclick="toggleChip(this)">ElevenLabs</div>
+            <div class="chip" onclick="toggleChip(this)">NotebookLM</div>
+            <div class="chip" onclick="toggleChip(this)">None yet</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goTo(1)">← Back</button>
+        <button class="btn-next" onclick="goTo(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- PAGE 3 -->
+    <div class="page" id="page3">
+      <div class="card">
+        <div class="section-label">STEP 3 OF 3</div>
+        <div class="section-title">Goals and availability</div>
+
+        <div class="field" id="f-successVision">
+          <label class="label">What does success look like for you in 1 year? <span class="required">*</span></label>
+          <textarea id="successVision" placeholder="e.g. 10,000 subscribers, earning ₹30,000/month from AdSense and online batches…" rows="3"></textarea>
+          <div class="error-msg">Please share your 1-year vision</div>
+        </div>
+
+        <div class="field">
+          <label class="label">What's your #1 reason for starting a YouTube channel?</label>
+          <div class="chip-group" id="reasonChips">
+            <div class="chip" onclick="toggleSingle('reasonChips', this)">Passive income</div>
+            <div class="chip" onclick="toggleSingle('reasonChips', this)">Reach more students</div>
+            <div class="chip" onclick="toggleSingle('reasonChips', this)">Build a personal brand</div>
+            <div class="chip" onclick="toggleSingle('reasonChips', this)">Sell online courses</div>
+            <div class="chip" onclick="toggleSingle('reasonChips', this)">Job independence</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Hours per week you can dedicate to this</label>
+          <select id="hours">
+            <option value="">Select range</option>
+            <option>1–2 hours</option>
+            <option>3–5 hours</option>
+            <option>6–10 hours</option>
+            <option>10+ hours</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="label">How motivated are you right now? <span class="required">*</span></label>
+          <div class="scale-row">
+            <span>Low</span>
+            <div class="scale-dots" id="motivationScale">
+              <div class="dot" onclick="selectDot('motivationScale', this)">1</div>
+              <div class="dot" onclick="selectDot('motivationScale', this)">2</div>
+              <div class="dot" onclick="selectDot('motivationScale', this)">3</div>
+              <div class="dot" onclick="selectDot('motivationScale', this)">4</div>
+              <div class="dot" onclick="selectDot('motivationScale', this)">5</div>
+              <div class="dot" onclick="selectDot('motivationScale', this)">6</div>
+              <div class="dot" onclick="selectDot('motivationScale', this)">7</div>
+              <div class="dot" onclick="selectDot('motivationScale', this)">8</div>
+              <div class="dot" onclick="selectDot('motivationScale', this)">9</div>
+              <div class="dot" onclick="selectDot('motivationScale', this)">10</div>
+            </div>
+            <span>High</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Anything you want Manish to know before Session 1?</label>
+          <textarea id="extraNotes" placeholder="Questions, concerns, specific goals, or anything that matters to you…" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="card" id="consentCard" style="border-color: #9B7B2E;">
+        <div class="section-label">CONSENT AND CONFIRMATION</div>
+        <label class="consent-row">
+          <input type="checkbox" id="consent1">
+          <div class="consent-text"><strong>Payment confirmation</strong> — I confirm that I have paid (or will pay) 50% advance to confirm my spot in the Manish AI Creator Launchpad program.</div>
+        </label>
+        <label class="consent-row">
+          <input type="checkbox" id="consent2">
+          <div class="consent-text"><strong>Commitment</strong> — I understand this program requires active participation and I commit to attending all 3 sessions and completing the assigned tasks.</div>
+        </label>
+        <label class="consent-row" style="margin-bottom:0">
+          <input type="checkbox" id="consent3">
+          <div class="consent-text">I agree that my responses will be used by Manish AI to personalise my sessions and channel strategy.</div>
+        </label>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-prev" onclick="goTo(2)">← Back</button>
+        <button class="btn-next" onclick="submitForm()">Submit form ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">
+      <i class="ti ti-check"></i>
+    </div>
+    <div class="success-title">You're confirmed!</div>
+    <div class="success-sub">Your onboarding form has been submitted. Manish will review your responses and reach out within 24 hours with your personalised Playbook PDF and session schedule.</div>
+    <div class="next-steps">
+      <div class="ns-label">WHAT HAPPENS NEXT</div>
+      <div class="next-step-item">
+        <div class="step-num-sm">1</div>
+        <div class="step-ns-text"><strong>Within 24 hrs</strong> — receive your Physics YouTuber AI Playbook PDF on WhatsApp</div>
+      </div>
+      <div class="next-step-item">
+        <div class="step-num-sm">2</div>
+        <div class="step-ns-text"><strong>Session schedule</strong> — Manish will message you to lock in Session 1 timing</div>
+      </div>
+      <div class="next-step-item">
+        <div class="step-num-sm">3</div>
+        <div class="step-ns-text"><strong>Before Session 1</strong> — install ChatGPT and create a free Canva account</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentPage = 1;
+
+  function goTo(n) {
+    document.getElementById('page' + currentPage).classList.remove('active');
+    currentPage = n;
+    document.getElementById('page' + currentPage).classList.add('active');
+    updateProgress();
+    window.scrollTo(0, 0);
+  }
+
+  function validateAndGoTo(from, to) {
+    let valid = true;
+    if (from === 1) {
+      valid = validateField('firstName', v => v.trim().length > 0) && valid;
+      valid = validateField('lastName', v => v.trim().length > 0) && valid;
+      valid = validateField('email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) && valid;
+      valid = validateField('phone', v => v.trim().length > 6) && valid;
+    }
+    if (valid) goTo(to);
+  }
+
+  function validateField(id, test) {
+    const input = document.getElementById(id);
+    const field = document.getElementById('f-' + id);
+    if (!field) return true;
+    const ok = test(input.value);
+    field.classList.toggle('has-error', !ok);
+    return ok;
+  }
+
+  function updateProgress() {
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('si' + i);
+      el.classList.remove('active', 'done');
+      if (i < currentPage) el.classList.add('done');
+      else if (i === currentPage) el.classList.add('active');
+    }
+  }
+
+  function toggleChip(el) { el.classList.toggle('selected'); }
+
+  function toggleSingle(groupId, el) {
+    document.getElementById(groupId).querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function selectDot(groupId, el) {
+    document.getElementById(groupId).querySelectorAll('.dot').forEach(d => d.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function submitForm() {
+    let valid = true;
+    valid = validateField('successVision', v => v.trim().length > 10) && valid;
+
+    const c1 = document.getElementById('consent1').checked;
+    const c2 = document.getElementById('consent2').checked;
+    const c3 = document.getElementById('consent3').checked;
+    if (!c1 || !c2 || !c3) {
+      const card = document.getElementById('consentCard');
+      card.style.borderColor = '#E24B4A';
+      setTimeout(() => { card.style.borderColor = '#9B7B2E'; }, 2000);
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    document.getElementById('formWrap').style.display = 'none';
+    document.getElementById('progressBar').style.display = 'none';
+    document.getElementById('successScreen').style.display = 'block';
+    document.getElementById('si4').classList.add('done');
+    window.scrollTo(0, 0);
+  }
+
+  // Clear errors on input
+  ['firstName','lastName','email','phone','successVision'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => {
+      const f = document.getElementById('f-' + id);
+      if (f) f.classList.remove('has-error');
+    });
+  });
+</script>
+</body>
+</html>
